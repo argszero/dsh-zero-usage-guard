@@ -1,0 +1,20 @@
+# The layer this bundle contributes: one listener on the model-call waterfall.
+#
+# It changes no request and drops nothing on its own — with `mode: off`, every
+# chunk passes through untouched. It holds an all-zero `usage` chunk across
+# `llm/stream` and releases it unless the attempt ends in `error` or `aborted`,
+# which is the one settlement shape that carries a client-initialised zero in
+# place of a real measurement.
+- insert:
+    - id: zero-usage-guard
+      name: '@argszero/dsh-zero-usage-guard'
+      config:
+        # `enforce` (default) drops the zero placeholder on a failed or aborted
+        # attempt: the durable `assistant/attempt` settlement then carries no
+        # usage chunk, so `usageOf()` returns undefined and the context-pressure
+        # projection keeps the last real sample instead of overwriting it with 0.
+        # `observe` counts what it would have dropped and releases every chunk.
+        # `off` mounts no listener.
+        mode: enforce
+        # Log each dropped chunk and each would-be drop.
+        report: true

@@ -1,0 +1,62 @@
+{
+  "name": "@argszero/dsh-zero-usage-guard",
+  "version": "0.1.0",
+  "description": "Drop the all-zero usage placeholder a failed model call carries, so the context-pressure ring stops reading 0% after an HTTP error. A failed request settles with a client-initialised zero usage skeleton; the context-pressure projection samples every settlement alike and overwrites its pressure value with that zero, then advances its sampling point, so the published projection is max(0, 0 + surface - surface) = 0. This plugin holds an all-zero usage chunk across the `llm/stream` waterfall and releases it only when the attempt ends in success. Answers discussion #14387.",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/**/*.js",
+    "lib/types/**/*.d.ts",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/argszero/dsh-zero-usage-guard.git"
+  },
+  "homepage": "https://github.com/argszero/dsh-zero-usage-guard#readme",
+  "bugs": {
+    "url": "https://github.com/argszero/dsh-zero-usage-guard/issues"
+  },
+  "keywords": [
+    "cordis",
+    "deepseek-harness",
+    "dsh",
+    "plugin",
+    "usage",
+    "token-meter",
+    "context-pressure",
+    "guard"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "pretest": "tsc",
+    "test": "node --test \"test/*.spec.mjs\"",
+    "prepublishOnly": "tsc"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0",
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
+    "@types/node": "^24.19.1",
+    "typescript": "^5.9.3"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.2 || >=4.0.5-alpha.1 <5",
+    "@deepseek-ai/dsh-llm": ">=0.1.0-rc.3 <0.2.2 || >=0.2.2-rc.1 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
